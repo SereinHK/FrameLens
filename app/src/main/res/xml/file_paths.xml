@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Paths the FileProvider is allowed to hand out. Only the report directory is
+     exposed; the app's private storage stays private. -->
+<paths>
+    <external-files-path
+        name="reports"
+        path="." />
+</paths>

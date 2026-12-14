@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Monochrome layer for Android 13+ themed icons.
+
+  The launcher tints this itself, so colour is ignored - only alpha matters, which
+  makes solid black correct rather than a mistake. The fill uses partial alpha so
+  the area reads as a secondary tone once tinted.
+
+  Same safe-zone rules as the foreground: everything inside roughly 24..84, and
+  the mark carries real weight because a themed icon is drawn at the same small
+  size as the normal one.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M28,78 L80,78"
+        android:strokeColor="#000000"
+        android:strokeWidth="4"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#59000000"
+        android:pathData="M30,72 L39,52 L48,62 L59,36 L68,48 L78,32 L78,78 L30,78 Z" />
+    <path
+        android:pathData="M30,72 L39,52 L48,62 L59,36 L68,48 L78,32"
+        android:strokeColor="#000000"
+        android:strokeWidth="7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M78,32m-7,0a7,7 0,1 1,14 0a7,7 0,1 1,-14 0" />
+</vector>

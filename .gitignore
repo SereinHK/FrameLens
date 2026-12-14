@@ -1,0 +1,29 @@
+# Gradle build output and caches.
+# Without these, a first commit is ~48 MB of compiled artifacts instead of ~30
+# source files.
+.gradle/
+build/
+app/build/
+.kotlin/
+
+# Machine-specific: contains the local Android SDK path and must never be shared.
+local.properties
+
+# IDE
+.idea/
+*.iml
+*.hprof
+.DS_Store
+
+# Signing material - never commit a keystore or its passwords.
+*.jks
+*.keystore
+keystore.properties
+release/
+
+# Distributable binaries.
+*.apk
+*.aab
+
+# Reports generated at runtime.
+/report_*.html

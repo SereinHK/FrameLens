@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Adaptive icon foreground: a filled frame-time area chart.
+
+  Two things here are constrained by the adaptive-icon spec, and the first one was
+  got wrong initially:
+
+  1. SAFE ZONE. The 108x108 canvas is only the full bleed area - the launcher crops
+     it to whatever shape the theme uses (circle, squircle, rounded square, and
+     sometimes at a smaller scale). Only the central 72x72 is guaranteed to
+     survive, so everything meaningful is drawn inside roughly 24..84. The earlier
+     version ran its trace from 26 to 82 with a 5.5-unit stroke and simply got
+     cropped away, leaving nothing but the dark background - which is exactly why
+     the icon appeared black.
+
+  2. WEIGHT. At launcher size this mark is about 48px across. A hairline vanishes
+     at that scale, so it is a filled area rather than a thin stroke, sitting on a
+     heavy baseline.
+
+  3. CONTRAST AGAINST THE BACKGROUND. The palette is tuned for the white
+     background layer, not for the app's dark in-app theme: the bright mint used
+     on dark (#5ad1a0) goes grey and washed out on white, so the mark uses a
+     deeper green with a soft tint fill underneath.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Floor the trace rests on. -->
+    <path
+        android:pathData="M28,78 L80,78"
+        android:strokeColor="#D3D8E0"
+        android:strokeWidth="4"
+        android:strokeLineCap="round" />
+
+    <!-- Filled area under the trace: the body of the mark. -->
+    <path
+        android:fillColor="#BFE6D4"
+        android:pathData="M30,72 L39,52 L48,62 L59,36 L68,48 L78,32 L78,78 L30,78 Z" />
+
+    <!-- The trace itself. -->
+    <path
+        android:pathData="M30,72 L39,52 L48,62 L59,36 L68,48 L78,32"
+        android:strokeColor="#0E9F6E"
+        android:strokeWidth="7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Endpoint, kept clear of the safe-zone edge so no mask clips it. -->
+    <path
+        android:fillColor="#0E9F6E"
+        android:pathData="M78,32m-7,0a7,7 0,1 1,14 0a7,7 0,1 1,-14 0" />
+</vector>

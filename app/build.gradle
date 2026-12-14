@@ -1,0 +1,85 @@
+// FrameLens - a minimal, root-free frame-rate recorder.
+//
+// Toolchain note: since AGP 9.0 Kotlin support is built into the Android plugin,
+// so there is deliberately NO `org.jetbrains.kotlin.android` plugin here - adding
+// it back fails the build outright. The Compose compiler plugin is still applied
+// separately.
+//
+// Design notes kept here so the reasoning survives:
+//  * Frame data comes from `dumpsys SurfaceFlinger --latency <layer>`, which only
+//    needs the shell identity (uid 2000). That is exactly what a Shizuku
+//    UserService runs as, so no root is involved anywhere.
+//  * The measurement core is ported from a PC implementation that was validated
+//    against real devices; the non-obvious rules it encodes are:
+//      - actualPresentTime (column 2) is the time axis, NOT frameReadyTime.
+//        frameReadyTime records when the app finished drawing and carries all the
+//        CPU scheduling jitter; measured over one buffer it had a CV of 28%
+//        against 0.014% for actualPresentTime, and made ~half of all intervals
+//        look faster than the panel can physically present. actualPresentTime
+//        needs its Long.MAX_VALUE "queued but not shown" sentinel filtered out.
+//      - only layers with a populated ring buffer matter; almost every layer in
+//        `--list` answers with a single placeholder line
+//      - frames must be de-duplicated by timestamp because the ring buffer only
+//        holds ~128 entries and is re-read every sample
+//      - intervals need both a relative and an absolute bound: a screen parked on
+//        a static image produces long deltas that a purely relative threshold
+//        accepts as normal frames
+plugins {
+    id 'com.android.application' version '9.4.1'
+    id 'org.jetbrains.kotlin.plugin.compose' version '2.4.20'
+}
+
+android {
+    namespace 'com.framelens'
+
+    // Miuix is compiled against API 37; a lower compileSdk fails the AAR metadata
+    // check before anything is built.
+    compileSdk 37
+
+    defaultConfig {
+        applicationId "com.framelens"
+        minSdk 26
+        targetSdk 37
+        versionCode 1
+        versionName "0.2"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    buildFeatures {
+        aidl true
+        compose true
+        // AGP 9 no longer generates BuildConfig unless asked; the Shizuku
+        // UserServiceArgs needs BuildConfig.APPLICATION_ID and VERSION_CODE.
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // Shizuku: `api` for the client side, `provider` for the Shizuku app itself.
+    implementation 'dev.rikka.shizuku:api:13.1.5'
+    implementation 'dev.rikka.shizuku:provider:13.1.5'
+
+    implementation 'androidx.activity:activity-compose:1.9.3'
+    implementation 'androidx.core:core-ktx:1.13.1'
+    // The floating overlay hosts Compose outside an Activity, which requires the
+    // service to be a LifecycleService so the ComposeView can find a lifecycle.
+    implementation 'androidx.lifecycle:lifecycle-service:2.8.7'
+    implementation 'androidx.savedstate:savedstate-ktx:1.2.1'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1'
+
+    // Xiaomi HyperOS style UI. Built on Compose Multiplatform, so it brings the
+    // JetBrains Compose artifacts in transitively.
+    implementation 'top.yukonga.miuix.kmp:miuix-ui-android:0.9.4'
+    implementation 'top.yukonga.miuix.kmp:miuix-icons-android:0.9.4'
+}

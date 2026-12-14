@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Overlay for the live on-screen readout. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Foreground service keeps sampling alive while a game is in front. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!--
+      Package visibility.
+
+      The session list resolves each recorded package to its label and icon, and the
+      target is whichever app the user chose to measure - an open set that cannot be
+      listed in <queries> ahead of time. Without this, PackageManager throws
+      NameNotFoundException for every target and the list falls back to raw package
+      names, which is the unreadable state this was meant to fix. That failure is
+      silent, so it is worth stating plainly: the first attempt at the feature looked
+      implemented and simply did nothing.
+
+      QUERY_ALL_PACKAGES is the declared tool for that case. Only getApplicationInfo,
+      getApplicationLabel and getApplicationIcon are used with it - no enumeration of
+      installed packages, no launch intents.
+    -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+
+    <!-- Shizuku: the provider below is how the client discovers the Shizuku app,
+         and the <queries> entry is required for package visibility on API 30+. -->
+    <queries>
+        <package android:name="moe.shizuku.privileged.api" />
+        <package android:name="moe.shizuku.redirect" />
+        <package android:name="rikka.shizuku" />
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="FrameLens"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.FrameLens"
+        tools:targetApi="36">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Session history and report export. Internal to the app; the report is
+             handed out through the FileProvider below, not by exposing this. -->
+        <activity
+            android:name=".SessionsActivity"
+            android:exported="false"
+            android:label="会话记录" />
+
+        <!-- In-app report view. Not exported: it is reached from the session list,
+             and it only ever reads what that list selected. -->
+        <activity
+            android:name=".ReportActivity"
+            android:exported="false"
+            android:label="报表" />
+
+        <!-- Reports live in the app's external files dir, so a content:// URI is
+             the only way another app can open one. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <!--
+          Floating readout.
+
+          foregroundServiceType is not optional here. The overlay window lives in
+          this process, and the process must stay resident for as long as the
+          overlay is up - which is precisely when the app is in the background. As
+          a plain started service it was reclaimed after a while: the window
+          vanished with the process, no crash was logged, and tapping where the
+          button used to be did nothing because nothing was there any more.
+
+          configChanges keeps a landscape switch from tearing the service down and
+          taking the window, its position and the bound UserService with it.
+        -->
+        <service
+            android:name=".OverlayService"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|density|uiMode"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="frame rate overlay" />
+        </service>
+
+        <!-- Debug-only report trigger; see ReportReceiver. -->
+        <receiver
+            android:name=".ReportReceiver"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.framelens.DEBUG_REPORT" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Shizuku client provider. The authority must follow this exact
+             convention or Shizuku will not find the app. -->
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:enabled="true"
+            android:exported="true"
+            android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+    </application>
+</manifest>

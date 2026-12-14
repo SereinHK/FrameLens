@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Debug-only manifest overlay.
+
+  ReportReceiver is declared in the main manifest with android:enabled="false" so
+  it is inert in a release build. This overlay turns it on for debug builds only,
+  which keeps the development hook out of anything shipped while avoiding a
+  BuildConfig reference inside the manifest (which the manifest merger cannot
+  resolve).
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <receiver
+            android:name=".ReportReceiver"
+            android:enabled="true"
+            tools:replace="android:enabled" />
+    </application>
+</manifest>

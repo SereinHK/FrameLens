@@ -1,0 +1,8 @@
+# Normalise text in the repository, but keep the platform's line endings locally.
+* text=auto
+
+# The wrapper scripts must stay runnable on the platform they target.
+gradlew text eol=lf
+gradlew.bat text eol=crlf
+
+*.jar binary
