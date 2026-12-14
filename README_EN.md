@@ -8,7 +8,7 @@
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3ddc84.svg?logo=android&logoColor=white)](#requirements)
 [![Kotlin](https://img.shields.io/badge/Kotlin-K2-7f52ff.svg?logo=kotlin&logoColor=white)](#tech-stack)
 [![Shizuku](https://img.shields.io/badge/powered%20by-Shizuku-6b5bd2.svg)](https://shizuku.rikka.app/)
-[![Version](https://img.shields.io/badge/version-0.2-informational.svg)](#tech-stack)
+[![Version](https://img.shields.io/badge/version-0.2-informational.svg)](https://github.com/SereinHK/FrameLens/releases/tag/v0.2)
 
 FrameLens reads SurfaceFlinger's present timestamps through
 [Shizuku](https://shizuku.rikka.app/), normally as the system shell identity (root if Shizuku was
@@ -77,7 +77,16 @@ requirement of this app.
 
 ## Build and install
 
-No prebuilt package is published yet. Building needs **JDK 17+** and **Android SDK Platform 37**.
+### Download
+
+Download `FrameLens-0.2-debug.apk` from
+[Releases](https://github.com/SereinHK/FrameLens/releases/tag/v0.2) and install it. It is signed with
+the Android debug keystore: suitable for sideloading and testing, not for production distribution.
+Build and sign with your own key for a long-lived release.
+
+### Build from source
+
+Building needs **JDK 17+** and **Android SDK Platform 37**.
 
 ```bash
 git clone https://github.com/SereinHK/FrameLens.git

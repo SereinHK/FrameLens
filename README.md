@@ -8,7 +8,7 @@
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3ddc84.svg?logo=android&logoColor=white)](#环境要求)
 [![Kotlin](https://img.shields.io/badge/Kotlin-K2-7f52ff.svg?logo=kotlin&logoColor=white)](#技术栈)
 [![Shizuku](https://img.shields.io/badge/powered%20by-Shizuku-6b5bd2.svg)](https://shizuku.rikka.app/)
-[![Version](https://img.shields.io/badge/version-0.2-informational.svg)](#技术栈)
+[![Version](https://img.shields.io/badge/version-0.2-informational.svg)](https://github.com/SereinHK/FrameLens/releases/tag/v0.2)
 
 FrameLens 通过 [Shizuku](https://shizuku.rikka.app/) 以系统 shell 身份（Shizuku 以 root 启动时
 则为 root）读取 SurfaceFlinger 的上屏时间戳，记录**帧真正到达屏幕的时间**，由此得到真实帧率、
@@ -76,7 +76,15 @@ Shizuku 本身需要通过 adb 或 root 启动一次，这是 Shizuku 的工作�
 
 ## 安装与构建
 
-目前没有发布预编译安装包，请从源码构建。需要 **JDK 17+** 和 **Android SDK Platform 37**。
+### 下载安装
+
+从 [Releases](https://github.com/SereinHK/FrameLens/releases/tag/v0.2) 下载
+`FrameLens-0.2-debug.apk` 直接安装。该包使用 Android debug keystore 签名，适合直接安装试用，
+不适合正式分发；需要长期维护的版本请配置自己的签名后重新构建。
+
+### 从源码构建
+
+需要 **JDK 17+** 和 **Android SDK Platform 37**。
 
 ```bash
 git clone https://github.com/SereinHK/FrameLens.git
