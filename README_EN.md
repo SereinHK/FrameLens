@@ -5,10 +5,11 @@
 > **A root-free frame-rate and device-telemetry recorder for Android.**
 
 [![License](https://img.shields.io/badge/license-MIT-3da639.svg)](LICENSE)
+[![CI](https://github.com/SereinHK/FrameLens/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/SereinHK/FrameLens/actions/workflows/ci.yml)
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3ddc84.svg?logo=android&logoColor=white)](#requirements)
 [![Kotlin](https://img.shields.io/badge/Kotlin-K2-7f52ff.svg?logo=kotlin&logoColor=white)](#tech-stack)
 [![Shizuku](https://img.shields.io/badge/powered%20by-Shizuku-6b5bd2.svg)](https://shizuku.rikka.app/)
-[![Version](https://img.shields.io/badge/version-0.2-informational.svg)](https://github.com/SereinHK/FrameLens/releases/tag/v0.2)
+[![Version](https://img.shields.io/badge/version-0.2.1-informational.svg)](https://github.com/SereinHK/FrameLens/releases/tag/v0.2.1)
 
 FrameLens reads SurfaceFlinger's present timestamps through
 [Shizuku](https://shizuku.rikka.app/), normally as the system shell identity (root if Shizuku was
@@ -79,10 +80,15 @@ requirement of this app.
 
 ### Download
 
-Download `FrameLens-0.2-debug.apk` from
-[Releases](https://github.com/SereinHK/FrameLens/releases/tag/v0.2) and install it. It is signed with
-the Android debug keystore: suitable for sideloading and testing, not for production distribution.
-Build and sign with your own key for a long-lived release.
+Download `FrameLens-0.2.1.apk` from
+[Releases](https://github.com/SereinHK/FrameLens/releases/tag/v0.2.1) and install it.
+`SHA256SUMS.txt` can be used to verify the download. Releases are built by GitHub Actions from the
+tag and signed with the project's release key, without `android:debuggable`.
+
+If you installed the debug build of 0.2, **uninstall it first** before installing 0.2.1: Android
+cannot upgrade across signing keys.
+
+Signing certificate SHA-256: `FF:7F:16:4E:9E:48:26:86:AA:E9:91:44:07:D5:1C:AA:E0:9B:6C:3E:4D:8B:C2:0F:0D:3B:9C:AE:10:29:F1:04`.
 
 ### Build from source
 
@@ -106,6 +112,19 @@ Or open the project in Android Studio and run it.
 Two toolchain constraints: AGP 9.4.1 has built-in Kotlin support, so the standalone
 `org.jetbrains.kotlin.android` plugin must **not** be applied (it fails the build), and `compileSdk`
 must be 37 because Miuix's AAR is compiled against API 37.
+
+### Automation and signing
+
+- `.github/workflows/ci.yml` builds a debug APK and uploads it as an artifact on pushes and pull
+  requests.
+- `.github/workflows/release.yml` runs for `v*` tags (or manually with an existing tag), builds the
+  signed release APK, verifies its signature and creates a GitHub Release with
+  `FrameLens-<version>.apk` and `SHA256SUMS.txt`. The tag must match `versionName` in
+  `app/build.gradle`.
+- Local release builds read signing values from the gitignored `keystore.properties` at the
+  repository root; CI reads `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`
+  from repository secrets. With no signing configuration the release stays unsigned; a partial
+  configuration fails the build.
 
 ## Usage
 
@@ -206,6 +225,10 @@ plausible but are wrong.
 ## Project layout
 
 ```text
+.github/
+├── workflows/ci.yml                          # push/PR: debug build
+├── workflows/release.yml                     # v* tags: signed release
+└── release-notes/                            # per-tag release notes
 app/src/main/
 ├── aidl/com/framelens/ISamplerService.aidl   # scalar UI <-> UserService interface
 ├── java/com/framelens/
@@ -230,7 +253,8 @@ app/src/main/
 | Build | AGP 9.4.1 / Gradle 9.7.1 / JDK 17 |
 | SDK | compileSdk 37 · targetSdk 37 · minSdk 26 |
 | Privileged channel | [Shizuku](https://github.com/RikkaApps/Shizuku) API 13.1.5 (UserService + AIDL) |
-| Version | 0.2 |
+| Release | GitHub Actions (CI + tag-triggered signed release) |
+| Version | 0.2.1 |
 
 ## Contributing
 

@@ -5,10 +5,11 @@
 > **免 root 的 Android 帧率与整机遥测记录仪**
 
 [![License](https://img.shields.io/badge/license-MIT-3da639.svg)](LICENSE)
+[![CI](https://github.com/SereinHK/FrameLens/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/SereinHK/FrameLens/actions/workflows/ci.yml)
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3ddc84.svg?logo=android&logoColor=white)](#环境要求)
 [![Kotlin](https://img.shields.io/badge/Kotlin-K2-7f52ff.svg?logo=kotlin&logoColor=white)](#技术栈)
 [![Shizuku](https://img.shields.io/badge/powered%20by-Shizuku-6b5bd2.svg)](https://shizuku.rikka.app/)
-[![Version](https://img.shields.io/badge/version-0.2-informational.svg)](https://github.com/SereinHK/FrameLens/releases/tag/v0.2)
+[![Version](https://img.shields.io/badge/version-0.2.1-informational.svg)](https://github.com/SereinHK/FrameLens/releases/tag/v0.2.1)
 
 FrameLens 通过 [Shizuku](https://shizuku.rikka.app/) 以系统 shell 身份（Shizuku 以 root 启动时
 则为 root）读取 SurfaceFlinger 的上屏时间戳，记录**帧真正到达屏幕的时间**，由此得到真实帧率、
@@ -78,9 +79,13 @@ Shizuku 本身需要通过 adb 或 root 启动一次，这是 Shizuku 的工作�
 
 ### 下载安装
 
-从 [Releases](https://github.com/SereinHK/FrameLens/releases/tag/v0.2) 下载
-`FrameLens-0.2-debug.apk` 直接安装。该包使用 Android debug keystore 签名，适合直接安装试用，
-不适合正式分发；需要长期维护的版本请配置自己的签名后重新构建。
+从 [Releases](https://github.com/SereinHK/FrameLens/releases/tag/v0.2.1) 下载
+`FrameLens-0.2.1.apk` 直接安装，`SHA256SUMS.txt` 可用于校验。Release 由 GitHub Actions 从标签
+构建，使用项目的 release key 签名，不再带 `android:debuggable`。
+
+如果安装过 0.2 的 debug 构建，请**先卸载再安装** 0.2.1：签名不同，Android 不允许覆盖升级。
+
+签名证书 SHA-256：`FF:7F:16:4E:9E:48:26:86:AA:E9:91:44:07:D5:1C:AA:E0:9B:6C:3E:4D:8B:C2:0F:0D:3B:9C:AE:10:29:F1:04`。
 
 ### 从源码构建
 
@@ -106,6 +111,17 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 - 项目使用 AGP 9.4.1，Kotlin 支持已内置在 Android 插件中。**不要**再加
   `org.jetbrains.kotlin.android` 插件，加了会直接构建失败。
 - Miuix 的 AAR 是按 API 37 编译的，`compileSdk` 低于 37 会在 AAR 元数据检查阶段失败。
+
+### 自动化与签名
+
+- `.github/workflows/ci.yml`：push / PR 时构建 debug APK 并上传 artifact。
+- `.github/workflows/release.yml`：推送 `v*` 标签后构建签名 release APK、校验签名，并创建
+  GitHub Release（资产为 `FrameLens-<version>.apk` 和 `SHA256SUMS.txt`）。也可以手动触发并填写
+  已有标签；标签必须与 `app/build.gradle` 的 `versionName` 一致。
+- 本地 release 构建从根目录的 `keystore.properties` 读取签名信息（`storeFile`、`storePassword`、
+  `keyAlias`、`keyPassword`，已被 `.gitignore` 忽略）；CI 使用 `KEYSTORE_BASE64`、
+  `KEYSTORE_PASSWORD`、`KEY_ALIAS`、`KEY_PASSWORD` 四个 Secrets。没有签名配置时 release 保持
+  unsigned；签名配置不完整则构建失败。
 
 ## 使用
 
@@ -222,8 +238,12 @@ adb pull /data/local/tmp/framelens/com.example.game_1765000000000
 
 ```text
 FrameLens/
+├── .github/
+│   ├── workflows/ci.yml                     # push / PR：构建 debug APK
+│   ├── workflows/release.yml                # v* 标签：签名构建并发布 Release
+│   └── release-notes/                       # 每个发布标签的说明
 ├── app/
-│   ├── build.gradle                         # AGP 9 / Compose / Shizuku 依赖
+│   ├── build.gradle                         # AGP 9 / Compose / Shizuku / release 签名
 │   └── src/main/
 │       ├── AndroidManifest.xml              # 权限、前台服务、Shizuku Provider
 │       ├── aidl/com/framelens/ISamplerService.aidl
@@ -261,7 +281,8 @@ FrameLens/
 | 构建 | AGP 9.4.1 / Gradle 9.7.1 / JDK 17 |
 | SDK | compileSdk 37 · targetSdk 37 · minSdk 26 |
 | 权限通道 | [Shizuku](https://github.com/RikkaApps/Shizuku) API 13.1.5（UserService + AIDL） |
-| 版本 | 0.2 |
+| 发布 | GitHub Actions（CI + 标签触发的签名 Release） |
+| 版本 | 0.2.1 |
 
 ## FAQ
 
