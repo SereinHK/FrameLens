@@ -1,6 +1,6 @@
 # FrameLens
 
-<sub><a href="README.md">简体中文</a> · English</sub>
+[简体中文](README.md) · **English**
 
 > **A root-free frame-rate and device-telemetry recorder for Android.**
 

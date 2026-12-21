@@ -1,6 +1,6 @@
 # FrameLens
 
-<sub>简体中文 · <a href="README_EN.md">English</a></sub>
+**简体中文** · [English](README_EN.md)
 
 > **免 root 的 Android 帧率与整机遥测记录仪**
 
